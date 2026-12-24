@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Tesla authorization callback</title>
+  <style>
+    body { font-family: -apple-system, system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; color: #222; }
+    textarea { width: 100%; height: 90px; font-family: ui-monospace, monospace; font-size: 14px; box-sizing: border-box; }
+    .muted { color: #666; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <h1>Tesla authorization callback</h1>
+  <p id="status" class="muted"></p>
+  <label for="code">Authorization code</label>
+  <textarea id="code" readonly></textarea>
+  <p><button id="copy" type="button">Copy code</button></p>
+  <p class="muted">State: <span id="state"></span></p>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var code = params.get("code") || "";
+      var state = params.get("state") || "";
+      var error = params.get("error") || "";
+      document.getElementById("code").value = code;
+      document.getElementById("state").textContent = state || "(none)";
+      var status = document.getElementById("status");
+      if (error) {
+        status.textContent = "Tesla returned an error: " + error + (params.get("error_description") ? " (" + params.get("error_description") + ")" : "");
+      } else if (code) {
+        status.textContent = "Copy this code and paste it back to Grok Bot. It expires within minutes.";
+      } else {
+        status.textContent = "No authorization code in this URL.";
+      }
+      document.getElementById("copy").addEventListener("click", function () {
+        var box = document.getElementById("code");
+        box.select();
+        if (navigator.clipboard) { navigator.clipboard.writeText(box.value); }
+      });
+    })();
+  </script>
+</body>
+</html>
